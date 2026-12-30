@@ -213,6 +213,7 @@ export default function SubmitPage() {
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 required
+                placeholder="مثلاً خمینی شهر"
                 className="w-full px-3 py-2.5 rounded-lg border border-slate-300"
               />
             </div>
@@ -324,6 +325,8 @@ export default function SubmitPage() {
               موقعیت دقیق روی نقشه
             </label>
             <MapPicker
+              city={city}
+              province={province}
               lat={lat}
               lng={lng}
               onChange={(la, ln) => {
