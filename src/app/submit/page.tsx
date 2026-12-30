@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { getCurrentUser, getProfile } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import AuthModal from "@/components/AuthModal";
 import ImageUploader from "@/components/ImageUploader";
+import MapPicker from "@/components/MapPicker";
 import {
   PROVINCES, DEAL_TYPES, PROPERTY_TYPES, AMENITIES,
 } from "@/lib/constants";
@@ -18,12 +19,11 @@ export default function SubmitPage() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [showAuth, setShowAuth] = useState(false);
 
-  // فرم
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [dealType, setDealType] = useState<DealType>("sale");
   const [propertyType, setPropertyType] = useState<PropertyType>("apartment");
-  const [province, setProvince] = useState(PROVINCES[0]);
+  const [province, setProvince] = useState<string>(PROVINCES[0]);
   const [city, setCity] = useState("");
   const [district, setDistrict] = useState("");
   const [area, setArea] = useState("");
@@ -35,6 +35,8 @@ export default function SubmitPage() {
   const [rent, setRent] = useState("");
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
   const [images, setImages] = useState<string[]>([]);
+  const [lat, setLat] = useState<number | null>(null);
+  const [lng, setLng] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -89,6 +91,8 @@ export default function SubmitPage() {
       rent: dealType === "rent" && rent ? Number(rent) : null,
       amenities: selectedAmenities,
       images,
+      lat,
+      lng,
       status: "pending",
     });
 
@@ -126,7 +130,6 @@ export default function SubmitPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          {/* نوع معامله */}
           <div>
             <label className="block text-sm font-medium mb-2">نوع معامله</label>
             <div className="flex gap-3">
@@ -147,7 +150,6 @@ export default function SubmitPage() {
             </div>
           </div>
 
-          {/* نوع ملک */}
           <div>
             <label className="block text-sm font-medium mb-2">نوع ملک</label>
             <div className="flex flex-wrap gap-2">
@@ -168,7 +170,6 @@ export default function SubmitPage() {
             </div>
           </div>
 
-          {/* عنوان */}
           <div>
             <label className="block text-sm font-medium mb-2">عنوان آگهی *</label>
             <input
@@ -181,7 +182,6 @@ export default function SubmitPage() {
             />
           </div>
 
-          {/* توضیحات */}
           <div>
             <label className="block text-sm font-medium mb-2">توضیحات</label>
             <textarea
@@ -193,13 +193,12 @@ export default function SubmitPage() {
             />
           </div>
 
-          {/* موقعیت */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
               <label className="block text-sm font-medium mb-2">استان *</label>
               <select
                 value={province}
-                onChange={(e) => setProvince(e.target.value as typeof province)}
+                onChange={(e) => setProvince(e.target.value)}
                 className="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white"
               >
                 {PROVINCES.map((p) => (
@@ -228,7 +227,6 @@ export default function SubmitPage() {
             </div>
           </div>
 
-          {/* مشخصات */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
               <label className="block text-sm font-medium mb-2">متراژ</label>
@@ -268,7 +266,6 @@ export default function SubmitPage() {
             </div>
           </div>
 
-          {/* قیمت */}
           {dealType === "sale" ? (
             <div>
               <label className="block text-sm font-medium mb-2">قیمت (تومان)</label>
@@ -302,7 +299,6 @@ export default function SubmitPage() {
             </div>
           )}
 
-          {/* امکانات */}
           <div>
             <label className="block text-sm font-medium mb-2">امکانات</label>
             <div className="flex flex-wrap gap-2">
@@ -323,7 +319,20 @@ export default function SubmitPage() {
             </div>
           </div>
 
-          {/* تصاویر */}
+          <div>
+            <label className="block text-sm font-medium mb-2">
+              موقعیت دقیق روی نقشه
+            </label>
+            <MapPicker
+              lat={lat}
+              lng={lng}
+              onChange={(la, ln) => {
+                setLat(la);
+                setLng(ln);
+              }}
+            />
+          </div>
+
           <div>
             <label className="block text-sm font-medium mb-2">تصاویر</label>
             {userId ? (
