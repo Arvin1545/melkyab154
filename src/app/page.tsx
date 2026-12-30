@@ -23,7 +23,7 @@ export default function HomePage() {
 
         if (!error && data) setProperties(data as Property[]);
       } catch (e) {
-        console.error(e);
+        console.error("خطا در دریافت آگهی‌ها:", e);
       }
       setLoading(false);
     }
