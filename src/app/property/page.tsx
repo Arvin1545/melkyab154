@@ -5,11 +5,13 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { supabase } from "@/lib/supabase";
+import { getCurrentUser } from "@/lib/auth";
 import type { Property } from "@/lib/types";
 import {
-  MapPin, BedDouble, Ruler, Home, Phone, Calendar,
+  MapPin, BedDouble, Ruler, Home, Phone, Calendar, MessageCircle, Shield,
 } from "lucide-react";
 import { DEAL_TYPES, PROPERTY_TYPES } from "@/lib/constants";
+import ChatBox from "@/components/ChatBox";
 
 const MapDisplay = dynamic(() => import("@/components/MapDisplay"), {
   ssr: false,
@@ -20,13 +22,24 @@ function PropertyDetailContent() {
   const id = searchParams.get("id");
   const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [ownerName, setOwnerName] = useState<string>("آگهی‌دهنده");
+  const [adminId, setAdminId] = useState<string | null>(null);
+  const [chatTarget, setChatTarget] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   useEffect(() => {
-    if (!id) {
-      setLoading(false);
-      return;
-    }
     async function load() {
+      const user = await getCurrentUser();
+      if (user) setUserId(user.id);
+
+      if (!id) {
+        setLoading(false);
+        return;
+      }
+
       const { data } = await supabase
         .from("properties")
         .select("*")
@@ -34,7 +47,23 @@ function PropertyDetailContent() {
         .eq("status", "approved")
         .single();
 
-      if (data) setProperty(data as Property);
+      if (data) {
+        const p = data as Property;
+        setProperty(p);
+
+        // نام صاحب آگهی
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("full_name")
+          .eq("id", p.owner_id)
+          .single();
+
+        if (profile?.full_name) setOwnerName(profile.full_name);
+
+        // آیدی مدیر
+        const { data: admin } = await supabase.rpc("get_admin_id");
+        if (admin) setAdminId(admin as string);
+      }
       setLoading(false);
     }
     load();
@@ -144,7 +173,6 @@ function PropertyDetailContent() {
             </div>
           )}
 
-          {/* نقشه */}
           {property.lat && property.lng && (
             <div className="mb-6">
               <h2 className="font-bold text-slate-800 mb-2">موقعیت روی نقشه</h2>
@@ -175,12 +203,52 @@ function PropertyDetailContent() {
             )}
           </div>
 
-          <button className="w-full bg-green-600 text-white py-3 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-green-700">
-            <Phone size={20} />
-            تماس با آگهی‌دهنده
-          </button>
+          {/* دکمه‌های تماس و چت */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <button className="w-full bg-green-600 text-white py-3 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-green-700">
+              <Phone size={20} />
+              تماس با آگهی‌دهنده
+            </button>
+
+            <button
+              onClick={() => {
+                if (!userId) return alert("لطفاً ابتدا وارد حساب خود شوید");
+                if (userId === property.owner_id)
+                  return alert("این آگهی متعلق به خود شماست");
+                setChatTarget({ id: property.owner_id, name: ownerName });
+              }}
+              className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-blue-700"
+            >
+              <MessageCircle size={20} />
+              چت با آگهی‌دهنده
+            </button>
+          </div>
+
+          {adminId && (
+            <button
+              onClick={() => {
+                if (!userId) return alert("لطفاً ابتدا وارد حساب خود شوید");
+                setChatTarget({ id: adminId, name: "مدیر ملکیاب" });
+              }}
+              className="w-full bg-slate-100 text-slate-700 py-2.5 rounded-lg font-medium flex items-center justify-center gap-2 hover:bg-slate-200 transition text-sm"
+            >
+              <Shield size={18} />
+              چت با مدیر پشتیبانی
+            </button>
+          )}
         </div>
       </div>
+
+      {chatTarget && userId && (
+        <ChatBox
+          userId={userId}
+          otherId={chatTarget.id}
+          otherName={chatTarget.name}
+          propertyId={property.id}
+          open={true}
+          onClose={() => setChatTarget(null)}
+        />
+      )}
     </div>
   );
 }
