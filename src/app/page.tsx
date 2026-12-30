@@ -8,7 +8,7 @@ import PropertyCard from "@/components/PropertyCard";
 import FilterBar, { Filters, emptyFilters } from "@/components/FilterBar";
 import {
   Search, MapPin, Plus, Shield, Building2, TrendingUp,
-  Home, Star, Users, ArrowLeft,
+  Home, Star, Users, MessageCircle,
 } from "lucide-react";
 
 export default function HomePage() {
@@ -42,7 +42,6 @@ export default function HomePage() {
     load();
   }, []);
 
-  // فیلتر کردن آگهی‌ها
   const filtered = useMemo(() => {
     return properties.filter((p) => {
       if (filters.dealType && p.deal_type !== filters.dealType) return false;
@@ -79,6 +78,13 @@ export default function HomePage() {
           </Link>
 
           <nav className="flex items-center gap-1.5">
+            <Link
+              href="/messages/"
+              className="px-3 py-2 text-slate-500 text-sm font-medium hover:text-blue-600 hover:bg-blue-50 rounded-xl transition flex items-center gap-1.5"
+            >
+              <MessageCircle size={16} />
+              پیام‌ها
+            </Link>
             <Link
               href="/submit/"
               className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl text-sm font-bold hover:shadow-lg hover:shadow-blue-500/30 transition flex items-center gap-1.5"
@@ -251,7 +257,7 @@ export default function HomePage() {
 
       <footer className="bg-white mt-auto">
         <div className="max-w-6xl mx-auto px-4 py-6 text-center text-xs text-slate-400">
-          © ۱۴۰۴ ملکیاب — سامانه آگهی املاک | ساخته‌شده با ❤️
+          © ۱۴۰۴ ملکیاب — سامانه آگهی املاک
         </div>
       </footer>
     </main>
