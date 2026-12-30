@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { MapPin, X, Search } from "lucide-react";
+// مهم: useMapEvents باید استاتیک import شود
+import { useMapEvents } from "react-leaflet";
 
 const MapContainer = dynamic(
   () => import("react-leaflet").then((m) => m.MapContainer),
@@ -20,10 +22,6 @@ const Circle = dynamic(
   () => import("react-leaflet").then((m) => m.Circle),
   { ssr: false }
 );
-const useMapEvents = dynamic(
-  () => import("react-leaflet").then((m) => m.useMapEvents as any),
-  { ssr: false }
-) as any;
 
 interface Props {
   city?: string;
