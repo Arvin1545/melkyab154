@@ -22,13 +22,16 @@ export default function HomePage() {
           .order("created_at", { ascending: false })
           .limit(20);
 
-        if (!error && data) {
-          setProperties(data as Property[]);
-          // اگر ۳ آگهی یا بیشتر بود، دکمه مدیریت مخفی بشه
-          if (data.length >= 3) setShowAdmin(false);
-        }
+        if (!error && data) setProperties(data as Property[]);
+
+        // گرفتن تعداد ورودهای پنل مدیریت
+        const { count } = await supabase
+          .from("admin_visits")
+          .select("*", { count: "exact", head: true });
+
+        if (count !== null && count >= 3) setShowAdmin(false);
       } catch (e) {
-        console.error("خطا در دریافت آگهی‌ها:", e);
+        console.error("خطا در دریافت داده‌ها:", e);
       }
       setLoading(false);
     }
@@ -37,7 +40,6 @@ export default function HomePage() {
 
   return (
     <main className="flex-1 bg-slate-50">
-      {/* هدر شیک */}
       <header className="bg-white/80 backdrop-blur-lg border-b border-slate-200/80 sticky top-0 z-50 shadow-sm">
         <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 group">
@@ -71,7 +73,6 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* بخش جستجو */}
       <section className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 py-14">
         <div className="absolute inset-0 opacity-20">
           <div className="absolute top-0 right-1/4 w-72 h-72 bg-white rounded-full blur-3xl"></div>
@@ -107,7 +108,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* لیست آگهی‌ها */}
       <section className="max-w-6xl mx-auto px-4 py-10">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
@@ -162,7 +162,6 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* فوتر */}
       <footer className="bg-white border-t border-slate-200 mt-auto">
         <div className="max-w-6xl mx-auto px-4 py-6 text-center text-xs text-slate-400">
           © ۱۴۰۴ ملکیاب — سامانه آگهی املاک | ساخته‌شده با ❤️
