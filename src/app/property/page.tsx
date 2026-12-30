@@ -3,12 +3,17 @@
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { supabase } from "@/lib/supabase";
 import type { Property } from "@/lib/types";
 import {
   MapPin, BedDouble, Ruler, Home, Phone, Calendar,
 } from "lucide-react";
 import { DEAL_TYPES, PROPERTY_TYPES } from "@/lib/constants";
+
+const MapDisplay = dynamic(() => import("@/components/MapDisplay"), {
+  ssr: false,
+});
 
 function PropertyDetailContent() {
   const searchParams = useSearchParams();
@@ -136,6 +141,14 @@ function PropertyDetailContent() {
                   </span>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* نقشه */}
+          {property.lat && property.lng && (
+            <div className="mb-6">
+              <h2 className="font-bold text-slate-800 mb-2">موقعیت روی نقشه</h2>
+              <MapDisplay lat={property.lat} lng={property.lng} />
             </div>
           )}
 
