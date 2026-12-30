@@ -24,6 +24,9 @@ export default function AdminPage() {
         setUserId(user.id);
         const profile = await getProfile(user.id);
         setRole(profile?.role ?? "user");
+
+        // ثبت ورود به پنل مدیریت
+        await supabase.from("admin_visits").insert({ user_id: user.id });
       }
       setChecking(false);
     }
@@ -109,12 +112,8 @@ export default function AdminPage() {
     return (
       <div className="max-w-md mx-auto p-6 mt-12 text-center bg-white rounded-xl border">
         <h1 className="text-xl font-bold mb-2">دسترسی غیرمجاز</h1>
-        <p className="text-slate-500 mb-4">
-          شما دسترسی به پنل مدیریت ندارید.
-        </p>
-        <Link href="/" className="text-blue-600">
-          بازگشت به صفحه اصلی
-        </Link>
+        <p className="text-slate-500 mb-4">شما دسترسی به پنل مدیریت ندارید.</p>
+        <Link href="/" className="text-blue-600">بازگشت به صفحه اصلی</Link>
       </div>
     );
   }
@@ -153,10 +152,7 @@ export default function AdminPage() {
       ) : (
         <div className="space-y-3">
           {properties.map((p) => (
-            <div
-              key={p.id}
-              className="bg-white rounded-xl border border-slate-200 p-4 flex gap-4"
-            >
+            <div key={p.id} className="bg-white rounded-xl border border-slate-200 p-4 flex gap-4">
               <div className="w-24 h-24 rounded-lg bg-slate-100 overflow-hidden flex-shrink-0">
                 {p.images?.[0] && (
                   <img src={p.images[0]} alt="" className="w-full h-full object-cover" />
@@ -173,9 +169,7 @@ export default function AdminPage() {
                   {p.area ?? "—"} متر • {p.rooms ?? "—"} خواب
                 </p>
                 {p.reject_reason && (
-                  <p className="text-xs text-red-600 mt-1">
-                    دلیل رد: {p.reject_reason}
-                  </p>
+                  <p className="text-xs text-red-600 mt-1">دلیل رد: {p.reject_reason}</p>
                 )}
               </div>
 
