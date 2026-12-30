@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { getCurrentUser, getProfile } from "@/lib/auth";
 import type { Property } from "@/lib/types";
 import PropertyCard from "@/components/PropertyCard";
 import { Search, MapPin, Plus, Shield, Building2, TrendingUp } from "lucide-react";
@@ -10,11 +11,13 @@ import { Search, MapPin, Plus, Shield, Building2, TrendingUp } from "lucide-reac
 export default function HomePage() {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showAdmin, setShowAdmin] = useState(true);
+  const [showAdmin, setShowAdmin] = useState(false); // پیش‌فرض: مخفی
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     async function load() {
       try {
+        // ۱. دریافت آگهی‌های تأییدشده
         const { data, error } = await supabase
           .from("properties")
           .select("*")
@@ -24,12 +27,26 @@ export default function HomePage() {
 
         if (!error && data) setProperties(data as Property[]);
 
-        // گرفتن تعداد ورودهای پنل مدیریت
-        const { count } = await supabase
-          .from("admin_visits")
-          .select("*", { count: "exact", head: true });
+        // ۲. بررسی مدیر بودن کاربر
+        const user = await getCurrentUser();
+        if (user) {
+          const profile = await getProfile(user.id);
+          const admin = profile?.role === "admin";
+          setIsAdmin(admin);
 
-        if (count !== null && count >= 3) setShowAdmin(false);
+          if (admin) {
+            // فقط اگه مدیر بود، تعداد ورودها رو بگیر
+            const { count } = await supabase
+              .from("admin_visits")
+              .select("*", { count: "exact", head: true });
+
+            if (count !== null && count < 3) {
+              setShowAdmin(true); // کمتر از ۳ ورود → دکمه نمایش داده بشه
+            } else {
+              setShowAdmin(false); // ۳ ورود یا بیشتر → مخفی
+            }
+          }
+        }
       } catch (e) {
         console.error("خطا در دریافت داده‌ها:", e);
       }
@@ -60,7 +77,7 @@ export default function HomePage() {
               <Plus size={16} />
               ثبت آگهی
             </Link>
-            {showAdmin && (
+            {isAdmin && showAdmin && (
               <Link
                 href="/admin/"
                 className="px-3 py-2 text-slate-500 text-sm font-medium hover:text-blue-600 hover:bg-blue-50 rounded-xl transition flex items-center gap-1.5"
