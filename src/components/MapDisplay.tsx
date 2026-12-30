@@ -15,6 +15,10 @@ const Marker = dynamic(
   () => import("react-leaflet").then((m) => m.Marker),
   { ssr: false }
 );
+const Circle = dynamic(
+  () => import("react-leaflet").then((m) => m.Circle),
+  { ssr: false }
+);
 
 interface Props {
   lat: number;
@@ -49,6 +53,16 @@ export default function MapDisplay({ lat, lng }: Props) {
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <Marker position={[lat, lng]} />
+        <Circle
+          center={[lat, lng]}
+          radius={200}
+          pathOptions={{
+            color: "#2563eb",
+            fillColor: "#3b82f6",
+            fillOpacity: 0.2,
+            weight: 2,
+          }}
+        />
       </MapContainer>
     </div>
   );
