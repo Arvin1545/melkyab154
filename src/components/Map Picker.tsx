@@ -102,7 +102,6 @@ export default function MapPicker({
   const [searching, setSearching] = useState(false);
   const [cityError, setCityError] = useState(false);
 
-  // فیکس آیکون Marker
   useEffect(() => {
     setReady(true);
     import("leaflet").then((L) => {
@@ -118,7 +117,6 @@ export default function MapPicker({
     });
   }, []);
 
-  // وقتی شهر عوض شد، مختصاتش رو پیدا کن و نقشه رو اونجا ببر
   useEffect(() => {
     if (!city || city.trim().length < 2) return;
 
@@ -184,7 +182,6 @@ export default function MapPicker({
 
   return (
     <div>
-      {/* پیام جستجوی شهر */}
       {searching && (
         <div className="mb-2 flex items-center gap-2 text-xs text-blue-600 bg-blue-50 px-3 py-2 rounded-lg">
           <Search size={14} className="animate-pulse" />
