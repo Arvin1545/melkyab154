@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Property } from "@/lib/types";
 import { MapPin, BedDouble, Ruler, Home } from "lucide-react";
 import { DEAL_TYPES, PROPERTY_TYPES } from "@/lib/constants";
@@ -18,57 +19,67 @@ export default function PropertyCard({ property }: { property: Property }) {
         } اجاره`;
 
   return (
-    <a
+    <Link
       href={`/property/?id=${property.id}`}
-      className="bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg transition-shadow block"
+      className="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-xl hover:shadow-blue-500/10 hover:-translate-y-1 transition-all duration-300 block"
     >
-      {/* تصویر */}
-      <div className="aspect-video bg-slate-100 relative">
+      <div className="aspect-video bg-slate-100 relative overflow-hidden">
         {property.images?.[0] ? (
           <img
             src={property.images[0]}
             alt={property.title}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-slate-300">
+          <div className="w-full h-full flex items-center justify-center text-slate-300 bg-gradient-to-br from-slate-100 to-slate-200">
             <Home size={48} />
           </div>
         )}
-        <span className="absolute top-3 right-3 bg-blue-600 text-white text-xs px-2 py-1 rounded-md">
+        <span
+          className={`absolute top-3 right-3 text-white text-xs font-bold px-2.5 py-1 rounded-lg shadow-lg ${
+            property.deal_type === "sale"
+              ? "bg-gradient-to-r from-blue-600 to-indigo-600"
+              : "bg-gradient-to-r from-emerald-500 to-teal-600"
+          }`}
+        >
           {dealLabel}
+        </span>
+        <span className="absolute top-3 left-3 bg-white/90 backdrop-blur text-slate-700 text-[10px] font-medium px-2 py-1 rounded-lg">
+          {typeLabel}
         </span>
       </div>
 
-      {/* محتوا */}
       <div className="p-4">
-        <h4 className="font-bold text-slate-800 line-clamp-1 mb-2">
+        <h4 className="font-bold text-slate-800 line-clamp-1 mb-2 group-hover:text-blue-600 transition">
           {property.title}
         </h4>
-        <div className="flex items-center gap-1 text-slate-500 text-sm mb-3">
-          <MapPin size={14} />
+
+        <div className="flex items-center gap-1 text-slate-500 text-xs mb-3">
+          <MapPin size={13} className="text-blue-500" />
           <span>
             {property.province}
             {property.city ? `، ${property.city}` : ""}
           </span>
         </div>
 
-        <div className="flex items-center gap-4 text-slate-600 text-sm mb-3">
+        <div className="flex items-center gap-3 text-slate-600 text-xs mb-3 pb-3 border-b border-slate-100">
           <span className="flex items-center gap-1">
-            <Ruler size={14} />
+            <Ruler size={13} className="text-slate-400" />
             {property.area ?? "—"} متر
           </span>
           <span className="flex items-center gap-1">
-            <BedDouble size={14} />
+            <BedDouble size={13} className="text-slate-400" />
             {property.rooms ?? "—"} خواب
           </span>
-          <span className="text-xs text-slate-400">{typeLabel}</span>
         </div>
 
-        <div className="pt-3 border-t border-slate-100">
-          <p className="font-bold text-blue-600 text-sm">{priceText}</p>
+        <div className="flex items-center justify-between">
+          <p className="font-extrabold text-blue-600 text-sm">{priceText}</p>
+          <span className="text-[10px] text-blue-500 font-medium opacity-0 group-hover:opacity-100 transition">
+            مشاهده ←
+          </span>
         </div>
       </div>
-    </a>
+    </Link>
   );
 }
