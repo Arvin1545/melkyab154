@@ -5,8 +5,9 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { getCurrentUser, getProfile } from "@/lib/auth";
 import AuthModal from "@/components/AuthModal";
+import ChatBox from "@/components/ChatBox";
 import type { Property } from "@/lib/types";
-import { Check, X, Clock, MapPin, Eye } from "lucide-react";
+import { Check, X, Eye, MapPin, Users, Shield, MessageCircle, Plus } from "lucide-react";
 
 export default function AdminPage() {
   const [userId, setUserId] = useState<string | null>(null);
@@ -16,6 +17,8 @@ export default function AdminPage() {
   const [properties, setProperties] = useState<Property[]>([]);
   const [filter, setFilter] = useState<"pending" | "approved" | "rejected">("pending");
   const [loading, setLoading] = useState(false);
+  const [visitCount, setVisitCount] = useState<number>(0);
+  const [chatTarget, setChatTarget] = useState<{ id: string; name: string } | null>(null);
 
   useEffect(() => {
     async function init() {
@@ -23,10 +26,16 @@ export default function AdminPage() {
       if (user) {
         setUserId(user.id);
         const profile = await getProfile(user.id);
-        setRole(profile?.role ?? "user");
+        const userRole = profile?.role ?? "user";
+        setRole(userRole);
 
-        // ثبت ورود به پنل مدیریت
-        await supabase.from("admin_visits").insert({ user_id: user.id });
+        if (userRole === "admin") {
+          await supabase.from("admin_visits").insert({ user_id: user.id });
+          const { count } = await supabase
+            .from("admin_visits")
+            .select("*", { count: "exact", head: true });
+          if (count !== null) setVisitCount(count);
+        }
       }
       setChecking(false);
     }
@@ -86,6 +95,18 @@ export default function AdminPage() {
     loadProperties();
   }
 
+  async function startChatWithOwner(ownerId: string) {
+    const { data } = await supabase
+      .from("profiles")
+      .select("full_name")
+      .eq("id", ownerId)
+      .single();
+    setChatTarget({
+      id: ownerId,
+      name: data?.full_name || "کاربر",
+    });
+  }
+
   if (checking) return <div className="p-12 text-center">در حال بررسی...</div>;
 
   if (!userId) {
@@ -122,10 +143,33 @@ export default function AdminPage() {
     <div className="max-w-6xl mx-auto p-4">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold">پنل مدیریت</h1>
-        <Link href="/" className="text-blue-600 text-sm">← بازگشت</Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/submit/"
+            className="px-3 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium flex items-center gap-1"
+          >
+            <Plus size={16} /> ثبت آگهی
+          </Link>
+          <Link href="/" className="text-blue-600 text-sm">← بازگشت</Link>
+        </div>
       </div>
 
-      <div className="flex gap-2 mb-4">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 mb-6 flex items-center gap-3">
+        <div className="bg-blue-50 p-2.5 rounded-lg">
+          <Users className="text-blue-600" size={22} />
+        </div>
+        <div>
+          <p className="text-xs text-slate-500">تعداد ورود به پنل مدیریت</p>
+          <p className="text-lg font-bold text-slate-800">{visitCount}</p>
+        </div>
+        <div className="mr-auto">
+          <span className="inline-flex items-center gap-1 text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-lg">
+            <Shield size={12} /> فقط مدیران
+          </span>
+        </div>
+      </div>
+
+      <div className="flex gap-2 mb-4 flex-wrap">
         {(["pending", "approved", "rejected"] as const).map((f) => (
           <button
             key={f}
@@ -180,6 +224,14 @@ export default function AdminPage() {
                 >
                   <Eye size={14} /> مشاهده
                 </Link>
+
+                <button
+                  onClick={() => startChatWithOwner(p.owner_id)}
+                  className="px-3 py-1.5 text-xs bg-blue-50 text-blue-600 rounded-lg flex items-center gap-1"
+                >
+                  <MessageCircle size={14} /> چت
+                </button>
+
                 {filter === "pending" && (
                   <>
                     <button
@@ -200,6 +252,16 @@ export default function AdminPage() {
             </div>
           ))}
         </div>
+      )}
+
+      {chatTarget && userId && (
+        <ChatBox
+          userId={userId}
+          otherId={chatTarget.id}
+          otherName={chatTarget.name}
+          open={true}
+          onClose={() => setChatTarget(null)}
+        />
       )}
     </div>
   );
