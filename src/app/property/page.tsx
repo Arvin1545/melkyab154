@@ -2,6 +2,7 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import type { Property } from "@/lib/types";
 import {
@@ -49,12 +50,11 @@ function PropertyDetailContent() {
 
   return (
     <div className="max-w-4xl mx-auto p-4">
-      <a href="/" className="text-blue-600 text-sm mb-4 inline-block">
+      <Link href="/" className="text-blue-600 text-sm mb-4 inline-block">
         ← بازگشت به لیست
-      </a>
+      </Link>
 
       <div className="bg-white rounded-xl overflow-hidden border border-slate-200">
-        {/* گالری تصاویر */}
         <div className="aspect-video bg-slate-100">
           {property.images?.[0] ? (
             <img
@@ -91,7 +91,6 @@ function PropertyDetailContent() {
             </span>
           </div>
 
-          {/* مشخصات */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             <div className="bg-slate-50 rounded-lg p-3 text-center">
               <Ruler className="mx-auto text-blue-600 mb-1" size={20} />
@@ -115,7 +114,6 @@ function PropertyDetailContent() {
             </div>
           </div>
 
-          {/* توضیحات */}
           {property.description && (
             <div className="mb-6">
               <h2 className="font-bold text-slate-800 mb-2">توضیحات</h2>
@@ -125,7 +123,6 @@ function PropertyDetailContent() {
             </div>
           )}
 
-          {/* امکانات */}
           {property.amenities?.length > 0 && (
             <div className="mb-6">
               <h2 className="font-bold text-slate-800 mb-2">امکانات</h2>
@@ -142,7 +139,6 @@ function PropertyDetailContent() {
             </div>
           )}
 
-          {/* قیمت */}
           <div className="bg-blue-50 rounded-xl p-4 mb-6">
             {property.deal_type === "sale" ? (
               <p className="text-2xl font-bold text-blue-700">
@@ -166,7 +162,6 @@ function PropertyDetailContent() {
             )}
           </div>
 
-          {/* تماس */}
           <button className="w-full bg-green-600 text-white py-3 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-green-700">
             <Phone size={20} />
             تماس با آگهی‌دهنده
