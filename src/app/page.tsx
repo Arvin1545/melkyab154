@@ -5,7 +5,10 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import type { Property } from "@/lib/types";
 import PropertyCard from "@/components/PropertyCard";
-import { Search, MapPin, Plus, Shield, Building2, TrendingUp } from "lucide-react";
+import {
+  Search, MapPin, Plus, Shield, Building2, TrendingUp,
+  Home, Star, Users, ArrowLeft,
+} from "lucide-react";
 
 export default function HomePage() {
   const [properties, setProperties] = useState<Property[]>([]);
@@ -15,7 +18,6 @@ export default function HomePage() {
   useEffect(() => {
     async function load() {
       try {
-        // ۱. دریافت آگهی‌های تأییدشده
         const { data, error } = await supabase
           .from("properties")
           .select("*")
@@ -25,17 +27,12 @@ export default function HomePage() {
 
         if (!error && data) setProperties(data as Property[]);
 
-        // ۲. چک کردن تعداد مدیرها (از طریق تابع امن)
-        const { data: adminCount, error: rpcError } = await supabase.rpc(
-          "get_admin_count"
-        );
-
-        if (!rpcError && typeof adminCount === "number") {
-          // اگه ۳ مدیر یا بیشتر بود، دکمه مدیریت مخفی بشه
-          if (adminCount >= 3) setShowAdmin(false);
+        const { data: adminCount } = await supabase.rpc("get_admin_count");
+        if (typeof adminCount === "number" && adminCount >= 3) {
+          setShowAdmin(false);
         }
       } catch (e) {
-        console.error("خطا در دریافت داده‌ها:", e);
+        console.error(e);
       }
       setLoading(false);
     }
@@ -43,20 +40,21 @@ export default function HomePage() {
   }, []);
 
   return (
-    <main className="flex-1 bg-slate-50">
-      <header className="bg-white/80 backdrop-blur-lg border-b border-slate-200/80 sticky top-0 z-50 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="bg-gradient-to-br from-blue-600 to-indigo-600 p-2 rounded-xl group-hover:scale-105 transition">
+    <main className="flex-1 bg-gradient-to-b from-slate-50 to-blue-50/30">
+      {/* هدر */}
+      <header className="bg-white/80 backdrop-blur-xl border-b border-slate-200/60 sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <div className="bg-gradient-to-br from-blue-600 to-indigo-600 p-2 rounded-2xl shadow-lg shadow-blue-500/20 group-hover:scale-105 transition">
               <MapPin className="text-white" size={22} />
             </div>
             <div>
-              <h1 className="text-xl font-extrabold text-slate-800 leading-none">ملکیاب</h1>
+              <h1 className="text-lg font-extrabold text-slate-800 leading-none">ملکیاب</h1>
               <p className="text-[10px] text-slate-400 mt-0.5">سامانه هوشمند املاک</p>
             </div>
           </Link>
 
-          <nav className="flex items-center gap-2">
+          <nav className="flex items-center gap-1.5">
             <Link
               href="/submit/"
               className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl text-sm font-bold hover:shadow-lg hover:shadow-blue-500/30 transition flex items-center gap-1.5"
@@ -77,49 +75,75 @@ export default function HomePage() {
         </div>
       </header>
 
-      <section className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 py-14">
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute top-0 right-1/4 w-72 h-72 bg-white rounded-full blur-3xl"></div>
-          <div className="absolute bottom-0 left-1/4 w-72 h-72 bg-blue-300 rounded-full blur-3xl"></div>
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-blue-700 via-indigo-700 to-purple-700 py-20">
+        <div className="absolute inset-0">
+          <div className="absolute top-10 right-10 w-96 h-96 bg-blue-400/30 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 left-10 w-80 h-80 bg-purple-400/30 rounded-full blur-3xl"></div>
+          <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-white/10 rounded-full blur-2xl"></div>
         </div>
 
         <div className="relative max-w-6xl mx-auto px-4 text-center">
-          <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/20 text-white text-xs px-3 py-1.5 rounded-full mb-4">
-            <TrendingUp size={14} />
+          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 text-white text-xs px-4 py-2 rounded-full mb-6">
+            <TrendingUp size={14} className="text-emerald-300" />
             پوشش سراسری در تمام ایران
+            <span className="w-1 h-1 bg-emerald-400 rounded-full animate-pulse"></span>
           </div>
 
-          <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-3">
-            ملک مورد نظرت رو پیدا کن
+          <h2 className="text-4xl md:text-5xl font-black text-white mb-4 leading-tight">
+            ملک مورد نظرت رو
+            <span className="bg-gradient-to-r from-yellow-200 to-orange-300 bg-clip-text text-transparent"> پیدا کن</span>
           </h2>
-          <p className="text-blue-100 mb-7 text-sm">
-            هزاران آگهی فروش، اجاره و رهن در سراسر کشور
+          <p className="text-blue-100 mb-10 text-base max-w-xl mx-auto">
+            هزاران آگهی فروش، اجاره و رهن در سراسر کشور — سریع، امن و مطمئن
           </p>
 
-          <div className="max-w-2xl mx-auto relative">
-            <div className="bg-white/95 backdrop-blur rounded-2xl shadow-2xl p-2 flex items-center gap-2">
-              <Search className="text-slate-400 mr-2 flex-shrink-0" size={20} />
+          {/* جستجو */}
+          <div className="max-w-2xl mx-auto">
+            <div className="bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl shadow-blue-900/30 p-2 flex items-center gap-2">
+              <Search className="text-slate-400 mr-2 flex-shrink-0" size={22} />
               <input
                 type="text"
                 placeholder="جستجو در شهر، محله یا عنوان..."
-                className="flex-1 py-2.5 bg-transparent focus:outline-none text-slate-700 placeholder:text-slate-400 text-sm"
+                className="flex-1 py-3 bg-transparent focus:outline-none text-slate-700 placeholder:text-slate-400 text-base"
               />
-              <button className="px-5 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition">
+              <button className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl text-sm font-bold hover:shadow-lg hover:shadow-blue-500/40 transition flex items-center gap-2">
                 جستجو
+                <ArrowLeft size={16} />
               </button>
+            </div>
+          </div>
+
+          {/* آمار */}
+          <div className="grid grid-cols-3 gap-4 max-w-2xl mx-auto mt-10">
+            <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-3">
+              <p className="text-2xl font-black text-white">{properties.length || "۰"}</p>
+              <p className="text-[11px] text-blue-100">آگهی فعال</p>
+            </div>
+            <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-3">
+              <p className="text-2xl font-black text-white">۳۱</p>
+              <p className="text-[11px] text-blue-100">استان</p>
+            </div>
+            <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-3">
+              <p className="text-2xl font-black text-white">۲۴/۷</p>
+              <p className="text-[11px] text-blue-100">پشتیبانی</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-4 py-10">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-2">
-            <Building2 className="text-blue-600" size={22} />
-            <h3 className="text-xl font-extrabold text-slate-800">جدیدترین آگهی‌ها</h3>
+      {/* لیست آگهی‌ها */}
+      <section className="max-w-6xl mx-auto px-4 py-12">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <Building2 className="text-blue-600" size={24} />
+              <h3 className="text-2xl font-black text-slate-800">جدیدترین آگهی‌ها</h3>
+            </div>
+            <p className="text-sm text-slate-500">تازه‌ترین ملک‌های ثبت‌شده در ملکیاب</p>
           </div>
           {!loading && properties.length > 0 && (
-            <span className="text-xs text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded-full">
+            <span className="text-xs text-blue-600 bg-blue-50 border border-blue-100 px-3 py-1.5 rounded-full font-medium">
               {properties.length} آگهی
             </span>
           )}
@@ -139,19 +163,19 @@ export default function HomePage() {
             ))}
           </div>
         ) : properties.length === 0 ? (
-          <div className="text-center py-16 bg-white rounded-2xl border border-slate-200 shadow-sm">
-            <div className="inline-flex bg-blue-50 p-4 rounded-2xl mb-4">
-              <Building2 className="text-blue-600" size={36} />
+          <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 shadow-sm">
+            <div className="inline-flex bg-gradient-to-br from-blue-50 to-indigo-50 p-5 rounded-3xl mb-4">
+              <Home className="text-blue-600" size={48} />
             </div>
-            <h4 className="text-lg font-bold text-slate-800 mb-2">
+            <h4 className="text-xl font-bold text-slate-800 mb-2">
               هنوز آگهی تأییدشده‌ای وجود ندارد
             </h4>
-            <p className="text-slate-500 text-sm mb-5">
-              اولین نفری باش که ملکش را ثبت می‌کند
+            <p className="text-slate-500 text-sm mb-6 max-w-md mx-auto">
+              اولین نفری باش که ملکش را در ملکیاب ثبت می‌کند و هزاران بازدیدکننده را به آگهی خود جذب می‌کند
             </p>
             <Link
               href="/submit/"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-bold hover:shadow-lg hover:shadow-blue-500/30 transition"
+              className="inline-flex items-center gap-2 px-7 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl font-bold hover:shadow-xl hover:shadow-blue-500/30 transition"
             >
               <Plus size={18} />
               ثبت اولین آگهی
@@ -166,7 +190,45 @@ export default function HomePage() {
         )}
       </section>
 
-      <footer className="bg-white border-t border-slate-200 mt-auto">
+      {/* بخش مزایا */}
+      <section className="bg-white border-y border-slate-200 py-14">
+        <div className="max-w-6xl mx-auto px-4">
+          <h3 className="text-2xl font-black text-slate-800 text-center mb-10">
+            چرا ملکیاب؟
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="text-center p-6 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100">
+              <div className="inline-flex bg-blue-600 p-3 rounded-2xl mb-4">
+                <Shield className="text-white" size={24} />
+              </div>
+              <h4 className="font-bold text-slate-800 mb-2">آگهی‌های تأییدشده</h4>
+              <p className="text-sm text-slate-500">
+                تمام آگهی‌ها قبل از انتشار توسط مدیر بررسی و تأیید می‌شوند
+              </p>
+            </div>
+            <div className="text-center p-6 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100">
+              <div className="inline-flex bg-emerald-600 p-3 rounded-2xl mb-4">
+                <Users className="text-white" size={24} />
+              </div>
+              <h4 className="font-bold text-slate-800 mb-2">پوشش سراسری</h4>
+              <p className="text-sm text-slate-500">
+                آگهی‌های املاک از تمام ۳۱ استان ایران در یک جا
+              </p>
+            </div>
+            <div className="text-center p-6 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-100">
+              <div className="inline-flex bg-amber-600 p-3 rounded-2xl mb-4">
+                <Star className="text-white" size={24} />
+              </div>
+              <h4 className="font-bold text-slate-800 mb-2">سریع و رایگان</h4>
+              <p className="text-sm text-slate-500">
+                ثبت آگهی کاملاً رایگان است و در کمتر از چند دقیقه انجام می‌شود
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="bg-white mt-auto">
         <div className="max-w-6xl mx-auto px-4 py-6 text-center text-xs text-slate-400">
           © ۱۴۰۴ ملکیاب — سامانه آگهی املاک | ساخته‌شده با ❤️
         </div>
