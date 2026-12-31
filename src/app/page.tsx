@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import type { Property } from "@/lib/types";
 import PropertyCard from "@/components/PropertyCard";
 import FilterBar, { Filters, emptyFilters } from "@/components/FilterBar";
+import UserMenu from "@/components/UserMenu";
 import {
   Search, MapPin, Plus, Shield, Building2, TrendingUp,
   Home, Star, Users, MessageCircle,
@@ -77,7 +78,7 @@ export default function HomePage() {
             </div>
           </Link>
 
-          <nav className="flex items-center gap-1.5">
+          <nav className="flex items-center gap-1.5 flex-wrap justify-end">
             <Link
               href="/messages/"
               className="px-3 py-2 text-slate-500 text-sm font-medium hover:text-blue-600 hover:bg-blue-50 rounded-xl transition flex items-center gap-1.5"
@@ -85,6 +86,9 @@ export default function HomePage() {
               <MessageCircle size={16} />
               پیام‌ها
             </Link>
+
+            <UserMenu />
+
             <Link
               href="/submit/"
               className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl text-sm font-bold hover:shadow-lg hover:shadow-blue-500/30 transition flex items-center gap-1.5"
@@ -92,6 +96,7 @@ export default function HomePage() {
               <Plus size={16} />
               ثبت آگهی
             </Link>
+
             {showAdmin && (
               <Link
                 href="/admin/"
